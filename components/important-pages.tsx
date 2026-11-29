@@ -7,7 +7,7 @@ export const sitelinkDestinations = [
   { href: "/finance-calculator", label: "Finance Calculator", detail: "Estimate repayments using your own assumptions." },
   { href: "/how-it-works", label: "How It Works", detail: "Follow the treatment planning and travel process." },
   { href: "/reviews", label: "Patient Reviews", detail: "Read the available patient experience information." },
-  { href: "/contact", label: "Contact Us", detail: "Ask the coordination team about your treatment enquiry." },
+  { href: "/is-turkey-teeth-finance-legit", label: "Is It Legit?", detail: "See who treats you, who arranges finance and who lends." },
 ] as const;
 
 export function ImportantPages() {

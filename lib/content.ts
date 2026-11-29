@@ -161,6 +161,10 @@ export const commonFAQs: FAQ[] = [
 export const homeFAQs: FAQ[] = [
   ...commonFAQs,
   {
+    question: "Is turkeyteethfinance.co.uk legit?",
+    answer: "It is the website of Akdeniz Dental Consultancy UK Ltd, which provides non-clinical patient coordination for treatment at Akdeniz Dental in Antalya. The clinic’s dentists provide treatment, Ideal4Finance acts as a credit broker rather than a lender, and the lender makes any credit decision. You can request a written estimate without applying for credit, and check each company on Companies House and the FCA Register.",
+  },
+  {
     question: "How does Turkey teeth finance work for UK patients?",
     answer: "Start with a written treatment estimate from the clinic. If you want to borrow, a separate credit broker can explain the application route and the lender assesses your application and sets any offer. The treatment enquiry is not a credit application, the clinic provides dental care, and the UK coordination company does not lend money or decide credit applications.",
   },
@@ -323,8 +327,8 @@ export const pages: Record<string, PageContent> = {
     "treatment": "Dental implants"
   },
   "finance-eligibility": {
-    lastModified: "2026-10-30",
-    title: "Turkey Teeth Finance Eligibility & Credit Checks",
+    lastModified: "2026-11-29",
+    title: "Turkey Teeth Finance with Bad Credit: Eligibility & Checks",
     description:
       "Turkey teeth finance with bad credit? See UK eligibility and credit check questions first. Decisions depend on affordability and lender criteria.",
     label: "FINANCE ELIGIBILITY",
@@ -345,8 +349,8 @@ export const pages: Record<string, PageContent> = {
         body: "Lenders assess whether repayments are affordable based on your income, commitments and circumstances. Employment status alone does not determine the result. Check the current application criteria rather than relying on an assumed income threshold.",
       },
       {
-        title: "Your credit circumstances",
-        body: "The lender decides what checks are needed and how credit history affects an application. Read the application disclosures before proceeding and ask the broker whether a particular step affects your credit file.",
+        title: "Can I get Turkey teeth finance with bad credit?",
+        body: "Possibly, but nobody can promise approval. The lender decides what checks are needed and how credit history affects an application. Read the application disclosures before proceeding and ask the broker whether a particular step affects your credit file.",
       },
       {
         title: "Nationality and language",
