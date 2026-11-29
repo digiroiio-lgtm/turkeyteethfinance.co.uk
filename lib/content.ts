@@ -17,7 +17,7 @@ import { financeFaqSections } from "./finance-faq-planning";
 import { legitSections, legitFaqs } from "./legit-planning";
 export type FAQ = { question: string; answer: string };
 export const homeContent = {
-  lastModified: "2026-10-31",
+  lastModified: "2026-11-29",
   title: "Turkey Teeth Finance: Payment Options for UK Patients",
   description:
     "Can you finance Turkey teeth? See how payment options and third-party finance work for UK patients, what to check first and how to request a quote.",
@@ -349,8 +349,8 @@ export const pages: Record<string, PageContent> = {
         body: "Lenders assess whether repayments are affordable based on your income, commitments and circumstances. Employment status alone does not determine the result. Check the current application criteria rather than relying on an assumed income threshold.",
       },
       {
-        title: "Can I get Turkey teeth finance with bad credit?",
-        body: "Possibly, but nobody can promise approval. The lender decides what checks are needed and how credit history affects an application. Read the application disclosures before proceeding and ask the broker whether a particular step affects your credit file.",
+        title: "Your credit circumstances",
+        body: "The lender decides what checks are needed and how credit history affects an application. Read the application disclosures before proceeding and ask the broker whether a particular step affects your credit file.",
       },
       {
         title: "Nationality and language",
@@ -940,6 +940,8 @@ for (const slug of ["dental-implants-finance", "all-on-4-finance"]) {
 for (const [slug, questions] of Object.entries(pagePaymentQuestions)) {
   includePaymentQuestions(pages[slug], questions);
 }
+// 29 Nov 2026: bad-credit title/targeting (eligibility) and legit FAQ (home).
+pages["finance-eligibility"].lastModified = "2026-11-29";
 
 pages["how-it-works"].lastModified = "2026-11-10";
 pages["how-it-works"].sections = [...pages["how-it-works"].sections, {
