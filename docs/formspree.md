@@ -41,3 +41,7 @@ Official references:
 - https://help.formspree.io/articles/form-and-project-settings/protecting-your-forms-with-cloudflare-turnstile
 - https://help.formspree.io/articles/building-your-form/file-uploads
 - https://vercel.com/docs/functions/limitations
+
+## Diagnosing failed submissions (31 Dec 2026)
+
+`form_submit_error` carries a fixed `error_type` event parameter: `http_<status>` (400, 403, 413, 415, 422, 429, 502, 503, otherwise `http_other`), `invalid_response` or `network`. It never contains message text or entered values. In GA4, register `error_type` as an event-scoped custom dimension and break `form_submit_error` down by it. A run of `http_422` with a CAPTCHA configured means Formspree is refusing photographs and the retry without them is skipped (single-use token); confirm the Formspree plan supports file uploads.
