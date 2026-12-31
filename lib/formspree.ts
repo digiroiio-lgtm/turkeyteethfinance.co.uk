@@ -14,6 +14,7 @@ export function formspreeSubmission(
   lead: FormspreeLead,
   photos: EnquiryPhoto[],
   captchaToken = "",
+  photosNotDelivered = 0,
 ): FormData {
   const data = new FormData();
   for (const [name, value] of Object.entries(lead)) data.set(name, String(value));
@@ -25,6 +26,9 @@ export function formspreeSubmission(
   if (lead.marketingConsent) data.set("_optin", "true");
   data.set("_gotcha", "");
   if (captchaToken) data.set("cf-turnstile-response", captchaToken);
+  if (photosNotDelivered) {
+    data.set("photosNotDelivered", `${photosNotDelivered} photograph(s) could not be attached. Please ask the patient to send them.`);
+  }
   for (const photo of photos) {
     data.append("attachment", new Blob([new Uint8Array(Buffer.from(photo.data, "base64"))], { type: photo.type }), photo.filename);
   }

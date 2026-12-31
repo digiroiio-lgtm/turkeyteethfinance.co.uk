@@ -209,3 +209,50 @@ test("package delivery derives the confirmed price on the server", async () => {
     assert.equal((await POST(request({ ...fields, packageId: "veneers-16", listedPackagePriceGBP: 1 } as typeof fields))).status, 201);
   });
 });
+
+async function testPhoto() {
+  const bytes = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#ffffff" } }).jpeg().toBuffer();
+  return new File([new Uint8Array(bytes)], "test.jpg", { type: "image/jpeg" });
+}
+
+test("an enquiry whose photographs are refused is delivered once without them and says so", async () => {
+  await withConfig({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: undefined }, async () => {
+    const sent: FormData[] = [];
+    globalThis.fetch = (async (_input, init) => {
+      const data = init?.body as FormData;
+      sent.push(data);
+      return data.has("attachment")
+        ? Response.json({ errors: [{ code: "FILES_REFUSED", message: "plan" }] }, { status: 400 })
+        : Response.json({ next: "/thanks" });
+    }) as typeof fetch;
+    const response = await POST(request(fields, [await testPhoto()], ""));
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.photosDelivered, false);
+    assert.equal(sent.length, 2);
+    assert.equal(sent[0].has("photosNotDelivered"), false);
+    assert.match(String(sent[1].get("photosNotDelivered")), /^1 photograph/);
+    assert.equal(sent[1].get("reference"), sent[0].get("reference"));
+    assert.equal(sent[1].get("email"), fields.email);
+  });
+});
+
+test("enquiries are not resent after a timeout, server error, quota, used CAPTCHA token or a refusal without photographs", async () => {
+  const photo = await testPhoto();
+  const attempts = async (reply: () => Response, photos: File[], token: string) => {
+    let calls = 0;
+    globalThis.fetch = (async () => { calls++; return reply(); }) as typeof fetch;
+    assert.notEqual((await POST(request(fields, photos, token))).status, 201);
+    return calls;
+  };
+  const refused = () => Response.json({ errors: [{ code: "OTHER" }] }, { status: 400 });
+  await withConfig({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: undefined }, async () => {
+    assert.equal(await attempts(() => { throw new Error("timeout"); }, [photo], ""), 1);
+    assert.equal(await attempts(() => Response.json({}, { status: 500 }), [photo], ""), 1);
+    assert.equal(await attempts(() => Response.json({}, { status: 429 }), [photo], ""), 1);
+    assert.equal(await attempts(refused, [], ""), 1);
+    assert.equal(await attempts(refused, [photo], ""), 2);
+  });
+  await withConfig({}, async () => assert.equal(await attempts(refused, [photo], "used-token"), 1));
+});

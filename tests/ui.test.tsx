@@ -306,3 +306,40 @@ test("new treatment quote links preselect the corresponding enquiry interest", (
     view.unmount();
   }
 });
+
+test("a translated page still sends valid travel times, and undelivered photographs are disclosed", async () => {
+  const { render, fireEvent } = testing;
+  const originalFetch = globalThis.fetch;
+  try {
+    let timeframe = "";
+    globalThis.fetch = (async (_input, init) => {
+      timeframe = JSON.parse(String((init?.body as FormData).get("fields"))).timeframe;
+      return Response.json({ ok: true, reference: "test-reference", photosDelivered: false }, { status: 201 });
+    }) as typeof fetch;
+    const view = render(
+      <SearchParamsContext.Provider value={new URLSearchParams()}>
+        <QuoteForm available={true} />
+      </SearchParamsContext.Provider>,
+    );
+    const next = () => fireEvent.click(view.getByRole("button", { name: "Continue" }));
+    fireEvent.click(view.getByRole("radio", { name: "Veneers" }));
+    next();
+    next();
+    fireEvent.change(view.getByLabelText(/Full name/), { target: { value: "Test Patient" } });
+    fireEvent.change(view.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
+    fireEvent.change(view.getByLabelText(/WhatsApp number/), { target: { value: "not a number" } });
+    next();
+    assert.match(view.getByRole("alert").textContent || "", /WhatsApp number/);
+    fireEvent.change(view.getByLabelText(/WhatsApp number/), { target: { value: "" } });
+    const select = view.getByLabelText(/When would you like to travel/) as HTMLSelectElement;
+    select.options[1].firstChild!.nodeValue = "W ciągu 1 miesiąca";
+    select.selectedIndex = 1;
+    fireEvent.change(select);
+    next();
+    fireEvent.click(view.getByLabelText(/I have read the/));
+    fireEvent.click(view.getByLabelText(/I explicitly consent/));
+    fireEvent.click(view.getByRole("button", { name: "Send my enquiry" }));
+    assert.match((await view.findByText(/photographs could not be/)).textContent || "", /WhatsApp/);
+    assert.equal(timeframe, "Within 1 month");
+  } finally { globalThis.fetch = originalFetch; }
+});
