@@ -16,6 +16,16 @@ export const runtime = "nodejs";
 export const maxDuration = 30;
 const json = (body: unknown, status: number) =>
   NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+// Provider error codes only: messages could repeat what the visitor entered.
+const errorCodes = (errors: unknown[]) =>
+  errors
+    .map((error) => (error && typeof error === "object" && "code" in error ? String(error.code) : ""))
+    .filter((code) => /^[A-Z_]{1,40}$/.test(code))
+    .join(", ") || "no code";
+async function refusalCodes(response: Response) {
+  const body: unknown = await response.json().catch(() => null);
+  return errorCodes(body && typeof body === "object" && "errors" in body && Array.isArray(body.errors) ? body.errors : []);
+}
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   const expectedOrigin = new URL(SITE_URL).origin;
@@ -184,24 +194,35 @@ export async function POST(request: Request) {
       ...(selectedPackage ? { requestedPackage: selectedPackage.name, listedPackagePriceGBP: selectedPackage.price, packageStay: selectedPackage.stay } : {}),
     };
     if (delivery.provider === "formspree") {
-      const response = await fetch(delivery.url, {
+      const deliver = (attachments: typeof photos, photosNotDelivered = 0) => fetch(delivery.url, {
         method: "POST",
         headers: {
           Accept: "application/json",
           Origin: expectedOrigin,
           Referer: expectedOrigin + "/get-a-quote",
         },
-        body: formspreeSubmission(enquiry, photos, captchaToken),
+        body: formspreeSubmission(enquiry, attachments, captchaToken, photosNotDelivered),
         signal: AbortSignal.timeout(12000),
         redirect: "error",
         cache: "no-store",
       });
+      let response = await deliver(photos);
+      let photosDelivered = true;
+      // An explicit 4xx refusal means nothing was stored, so one retry cannot duplicate the enquiry.
+      // Keep the enquiry when only its optional photographs are refused, and tell the visitor.
+      // A CAPTCHA token is single use, so a protected enquiry cannot be retried here.
+      if (photos.length && !captchaToken && response.status >= 400 && response.status < 500 && response.status !== 429) {
+        console.warn("Formspree refused an enquiry with photographs:", response.status, await refusalCodes(response));
+        response = await deliver([], photos.length);
+        photosDelivered = false;
+      }
       if (response.status === 429) return json(
         { error: "The enquiry service is busy. Please wait a few minutes and try again." }, 429,
       );
       const result: unknown = await response.json();
       const body = result && typeof result === "object" ? result as Record<string, unknown> : undefined;
       const errors = Array.isArray(body?.errors) ? body.errors : [];
+      if (!response.ok) console.warn("Formspree refused an enquiry:", response.status, errorCodes(errors));
       if (errors.some((error) => error && typeof error === "object" && "code" in error && error.code === "NO_FILE_UPLOADS")) {
         return json({ error: "Photograph upload is unavailable. Remove the photographs and try again, or contact the team." }, 422);
       }
@@ -209,7 +230,7 @@ export async function POST(request: Request) {
         return json({ error: "We could not deliver your enquiry. Please try again or contact the coordination team." }, 502);
       }
       // next is an acknowledgement, not a destination to redirect the visitor to.
-      return json({ ok: true, reference }, 201);
+      return json({ ok: true, reference, photosDelivered }, 201);
     }
     const payload = JSON.stringify({ ...enquiry, photos });
     const signature = createHmac("sha256", process.env.LEAD_WEBHOOK_SECRET!)

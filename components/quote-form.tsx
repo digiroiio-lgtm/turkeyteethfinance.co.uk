@@ -105,6 +105,7 @@ function QuoteFormInner({
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [reference, setReference] = useState("");
+  const [photosDelivered, setPhotosDelivered] = useState(true);
   const [token, setToken] = useState("");
   const [captchaVersion, setCaptchaVersion] = useState(0);
   const submitting = useRef(false);
@@ -171,7 +172,7 @@ function QuoteFormInner({
         return;
       }
       if (
-        values.preferredContact === "whatsapp" &&
+        (values.preferredContact === "whatsapp" || values.whatsapp) &&
         !/^\+?[\d\s()-]{7,24}$/.test(values.whatsapp)
       ) {
         fail("Please add a WhatsApp number, including the country code.");
@@ -256,6 +257,7 @@ function QuoteFormInner({
         throw new Error("We could not confirm delivery. Please try again later.");
       }
       setReference(result.reference);
+      setPhotosDelivered(result.photosDelivered !== false);
       trackEvent("generate_lead", { form_step: 4 });
       setDone(true);
       setValues({ ...initial });
@@ -284,6 +286,14 @@ function QuoteFormInner({
           The coordination team will review your enquiry and use your chosen
           contact method to respond.
         </p>
+        {!photosDelivered && (
+          <p>
+            We received your enquiry, but your photographs could not be
+            attached. If you would like to share them, please send them on{" "}
+            <a href="https://wa.me/905353998999">WhatsApp</a> and include your
+            reference.
+          </p>
+        )}
         <p className="small">Reference: {reference}</p>
         <p>
           This is a treatment enquiry, not a finance application or a confirmed
@@ -503,7 +513,8 @@ function QuoteFormInner({
                 "3–6 months",
                 "More than 6 months",
               ].map((t) => (
-                <option key={t}>{t}</option>
+                // An explicit value survives browser translation of the visible text.
+                <option key={t} value={t}>{t}</option>
               ))}
             </select>
           </label>
