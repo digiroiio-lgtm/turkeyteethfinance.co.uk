@@ -8,7 +8,7 @@ The site uses Next.js App Router, React and Vercel. The existing four-step React
 - Formspree gets named fields including email, name, treatment, contact preference, budget, privacy/health consent, separate marketing consent, reference, submittedAt and privacyNoticeVersion. _optin is absent unless marketing consent was checked.
 - Optional photographs remain optional. They are decoded, resized, stripped of metadata, renamed and sent as WebP attachment files. Limits: 3 files, 3 MiB each, 4 MiB total. The request limit leaves multipart headroom below Vercel's 4.5 MB function limit.
 - A success response requires a successful HTTP status and the JSON next acknowledgement used by Formspree's client. The supplied next URL is never followed. It acknowledges provider acceptance, not delivery to an inbox.
-- Quota errors, unavailable photo support, provider validation, invalid JSON, timeouts and network errors never show success. No automatic retries or fallback to a different recipient.
+- Quota errors, unavailable photo support, provider validation, invalid JSON, timeouts and network errors never show success. Apart from the photograph retry described below, no automatic retries or fallback to a different recipient.
 - The browser guards duplicate submissions and refreshes the CAPTCHA after every attempt, including failures. Nothing is stored in browser storage or logged.
 - The existing signed-webhook path remains available through explicit ENQUIRY_DELIVERY_PROVIDER=webhook. There is no automatic receiver switch.
 
@@ -18,7 +18,7 @@ The site uses Next.js App Router, React and Vercel. The existing four-step React
 2. Match the site's security widget to the actual Formspree configuration. On 20 October 2026, xgaojavy was enabled, Formshield was on and CAPTCHA was disabled. This fix does not change those provider settings. The supplied form can receive submissions without a custom Turnstile key.
 3. To add custom Turnstile later, enable it in Formspree, configure the widget secret there and matching NEXT_PUBLIC_TURNSTILE_SITE_KEY in Vercel. A configured widget requires a token in the browser and API; cf-turnstile-response is then verified once by Formspree. In webhook mode the existing application-side secret/action/hostname verification remains required.
 4. Restrict the Formspree project to turkeyteethfinance.co.uk. The server sets a fixed canonical Referer, with no enquiry data in the URL.
-5. Native file uploads require a Formspree plan supporting uploads. If uploads are unavailable, a clear error allows the visitor to remove optional photographs and retry. Files are never silently omitted.
+5. Native file uploads require a Formspree plan supporting uploads. If uploads are unavailable, a clear error allows the visitor to remove optional photographs and retry. If Formspree refuses an enquiry with photographs (any 4xx except 429), the server sends it once more without them, adds a photosNotDelivered field for the team, and the success screen asks the visitor to send the photographs on WhatsApp. Files are never silently omitted. With a CAPTCHA token this retry is skipped, because the token is single use.
 
 ## Vercel configuration and activation
 
