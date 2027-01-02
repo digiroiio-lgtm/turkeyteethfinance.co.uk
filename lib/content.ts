@@ -16,6 +16,7 @@ import { clinicPlanningSections } from "./clinic-planning";
 import { financeFaqSections } from "./finance-faq-planning";
 import { legitSections, legitFaqs } from "./legit-planning";
 import { financeIntentPages } from "./finance-intent-pages";
+import { packageGuidePages } from "./package-guide-page";
 export type FAQ = { question: string; answer: string };
 export const homeContent = {
   lastModified: "2026-11-29",
@@ -194,6 +195,7 @@ export { treatments } from "./treatments";
 export const pages: Record<string, PageContent> = {
   ...expandedTreatmentPages,
   ...financeIntentPages,
+  ...packageGuidePages,
   "finance-calculator": calculatorContent,
   "pay-monthly": {
     lastModified: "2026-11-13",
@@ -1036,5 +1038,21 @@ pages["pay-monthly"].lastModified = "2026-12-18";
 pages["reviews"].lastModified = "2027-01-02";
 pages["our-clinic"].lastModified = "2027-01-02";
 pages["smile-makeover-finance"].related = [...new Set(["veneers-turkey-cost", ...pages["smile-makeover-finance"].related])];
+
+// 2 Jan 2027: packages guide links and targeted FAQs on the existing bonding and All-on-4 owner pages.
+pages["prices"].related = ["turkey-teeth-packages-guide", ...pages["prices"].related];
+pages["prices"].lastModified = "2027-01-02";
+pages["composite-bonding-turkey"].faqs = [
+  { question: "What is the composite bonding payment plan for Turkey?", answer: "There is no published bonding package or payment plan here. Once the clinic confirms the service and gives you a written estimate, you can ask about stage payments, or about separate finance from a lender, which is subject to status and affordability. Approval is never guaranteed." },
+  ...pages["composite-bonding-turkey"].faqs,
+];
+pages["composite-bonding-turkey"].related = ["pay-monthly", ...pages["composite-bonding-turkey"].related.filter(slug => slug !== "pay-monthly")];
+pages["composite-bonding-turkey"].lastModified = "2027-01-02";
+pages["all-on-4-finance"].faqs = [
+  { question: "How much does All-on-4 cost in Turkey?", answer: "No All-on-4 price is published on this website. The published implant package covers four Osstem implants and 24 zirconium crowns and is not an All-on-4 price. Ask for a written, itemised full-arch estimate after assessment, and include flights and a second visit in your total." },
+  ...pages["all-on-4-finance"].faqs,
+];
+pages["all-on-4-finance"].related = ["turkey-teeth-packages-guide", ...pages["all-on-4-finance"].related];
+pages["all-on-4-finance"].lastModified = "2027-01-02";
 
 export { guideArticles } from "./guides";
