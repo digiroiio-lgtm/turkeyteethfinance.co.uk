@@ -12,7 +12,9 @@ export const ctaLocations = ["header", "hero", "conversion_upper", "conversion_l
 export type CTALocation = typeof ctaLocations[number];
 const events = ["quote_cta_click", "whatsapp_click", "finance_cta_click", "packages_cta_click", "package_list_view", "budget_interaction", "faq_open", "form_start", "form_step_complete", "form_submit_attempt", "form_validation_error", "form_submit_error", "form_abandon", "generate_lead"] as const;
 export type AnalyticsEvent = typeof events[number];
-type Params = { cta_location?: CTALocation; package_id?: string; form_step?: number; faq_position?: number; list_id?: "packages_full" | "packages_preview" };
+export const submitErrorTypes = ["http_400", "http_403", "http_413", "http_415", "http_422", "http_429", "http_502", "http_503", "http_other", "invalid_response", "network"] as const;
+export type SubmitErrorType = typeof submitErrorTypes[number];
+type Params = { error_type?: SubmitErrorType; cta_location?: CTALocation; package_id?: string; form_step?: number; faq_position?: number; list_id?: "packages_full" | "packages_preview" };
 export function consentRecord(value: unknown, now = Date.now()): Consent | undefined {
   if (!value || typeof value !== "object") return;
   const v = value as Partial<Consent>;
@@ -82,6 +84,7 @@ export function trackEvent(event: AnalyticsEvent, params: Params = {}) {
   if (Number.isInteger(params.form_step) && params.form_step! >= 1 && params.form_step! <= 4) safe.form_step = params.form_step!;
   if (Number.isInteger(params.faq_position) && params.faq_position! >= 1 && params.faq_position! <= 50) safe.faq_position = params.faq_position!;
   if (["packages_full", "packages_preview"].includes(params.list_id || "")) safe.list_id = params.list_id!;
+  if (event === "form_submit_error" && submitErrorTypes.includes(params.error_type as SubmitErrorType)) safe.error_type = params.error_type!;
   if (/^form_|^generate_lead$/.test(event)) safe.form_id = "treatment_enquiry";
   (window as TagWindow).gtag?.("event", event, { ...safeAnalyticsContext(window.location.href, document.referrer), ...safe, send_to: GA_MEASUREMENT_ID, transport_type: "beacon" }); return true;
 }

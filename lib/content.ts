@@ -15,6 +15,7 @@ import { dentalFinanceSections } from "./dental-finance-planning";
 import { clinicPlanningSections } from "./clinic-planning";
 import { financeFaqSections } from "./finance-faq-planning";
 import { legitSections, legitFaqs } from "./legit-planning";
+import { financeIntentPages } from "./finance-intent-pages";
 export type FAQ = { question: string; answer: string };
 export const homeContent = {
   lastModified: "2026-11-29",
@@ -192,6 +193,7 @@ export { treatments } from "./treatments";
 
 export const pages: Record<string, PageContent> = {
   ...expandedTreatmentPages,
+  ...financeIntentPages,
   "finance-calculator": calculatorContent,
   "pay-monthly": {
     lastModified: "2026-11-13",
@@ -228,7 +230,7 @@ export const pages: Record<string, PageContent> = {
         answer: "Possibly, but there is no guaranteed route or universal credit threshold. The broker can explain the application process and the lender assesses your credit history, income, existing commitments and affordability against its current criteria. Ask what type of credit search is used before you proceed. If repayments would make essential bills difficult, consider postponing elective treatment and seek independent money guidance.",
       },
     ],
-    related: ["finance-calculator", "finance-eligibility", "prices", "dental-finance", "is-turkey-teeth-finance-legit"],
+    related: ["turkey-teeth-pay-monthly-plans", "finance-calculator", "finance-eligibility", "prices", "dental-finance", "is-turkey-teeth-finance-legit"],
   },
   "dental-finance": {
     lastModified: "2026-11-13",
@@ -1023,5 +1025,15 @@ pages["reviews"].description = "Looking for Turkey teeth finance or Akdeniz Dent
 pages["reviews"].lastModified = "2026-11-17";
 pages["how-it-works"].description = "How dental treatment in Turkey works for UK patients: get a written estimate, review the dentist-led plan, compare ways to pay and plan your travel.";
 pages["how-it-works"].lastModified = "2026-11-17";
+
+// 18 Dec 2026: two sub-intent pages link back to their owner pages.
+pages["finance-eligibility"].related = ["turkey-teeth-finance-bad-credit", ...pages["finance-eligibility"].related];
+pages["finance-eligibility"].sections[0].links = [
+  ...(pages["finance-eligibility"].sections[0].links || []),
+  { text: "Bad credit and Turkey teeth finance: what to do", href: "/turkey-teeth-finance-bad-credit" },
+];
+pages["finance-eligibility"].lastModified = "2026-12-18";
+pages["pay-monthly"].lastModified = "2026-12-18";
+pages["smile-makeover-finance"].related = [...new Set(["veneers-turkey-cost", ...pages["smile-makeover-finance"].related])];
 
 export { guideArticles } from "./guides";

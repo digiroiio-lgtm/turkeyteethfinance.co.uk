@@ -18,7 +18,7 @@ import { Icon } from "./ui";
 import { MAX_TOTAL_UPLOAD_SIZE } from "../lib/enquiry-limits";
 
 import { packageForId, packagePrice, treatmentPackages } from "../lib/packages";
-import { trackEvent } from "../lib/analytics";
+import { trackEvent, submitErrorTypes, type SubmitErrorType } from "../lib/analytics";
 
 const interests = treatmentInterests;
 const validBudget = (value: string | null) =>
@@ -119,7 +119,7 @@ function QuoteFormInner({
   const abandoned = useRef(false);
   const selectedPackage = packageForId(values.packageId);
   function startForm() { if (!started.current) started.current = trackEvent("form_start", { form_step: step + 1 }); }
-  function fail(message: string, delivery = false) { setError(message); trackEvent(delivery ? "form_submit_error" : "form_validation_error", { form_step: step + 1 }); }
+  function fail(message: string, delivery = false, error_type?: SubmitErrorType) { setError(message); trackEvent(delivery ? "form_submit_error" : "form_validation_error", { form_step: step + 1, error_type }); }
 
   useEffect(() => { stepRef.current = step; doneRef.current = done; }, [step, done]);
   useEffect(() => {
@@ -234,6 +234,8 @@ function QuoteFormInner({
     submitting.current = true;
     setSending(true);
     setError("");
+    // Fixed category only (never message text or entered values), so GA can show why submissions fail.
+    let errorType: SubmitErrorType = "network";
     try {
       const data = new FormData();
       data.append("fields", JSON.stringify(values));
@@ -242,6 +244,8 @@ function QuoteFormInner({
       const res = await fetch("/api/quote", { method: "POST", body: data });
       const result = await res.json().catch(() => null);
       if (!res.ok) {
+        const status = `http_${res.status}` as SubmitErrorType;
+        errorType = submitErrorTypes.includes(status) ? status : "http_other";
         const failed: string[] = Array.isArray(result?.fields) ? result.fields : [];
         if (failed.includes("website"))
           throw new Error("We could not send your enquiry. Please reload the page and try again, or use a private window.");
@@ -254,6 +258,7 @@ function QuoteFormInner({
         );
       }
       if (result?.ok !== true || typeof result.reference !== "string") {
+        errorType = "invalid_response";
         throw new Error("We could not confirm delivery. Please try again later.");
       }
       setReference(result.reference);
@@ -269,6 +274,7 @@ function QuoteFormInner({
           ? err.message
           : "We could not send your enquiry. Please try again.",
         true,
+        errorType,
       );
     } finally {
       submitting.current = false;
