@@ -197,9 +197,9 @@ export const pages: Record<string, PageContent> = {
   "finance-calculator": calculatorContent,
   "pay-monthly": {
     lastModified: "2026-11-13",
-    title: "Dental Finance Plans for Turkey Teeth: Pay Monthly (UK)",
+    title: "Turkey Teeth Pay Monthly: Packages & Payment Plans (UK)",
     description:
-      "Pay monthly for Turkey teeth from the UK: compare monthly finance with clinic stage payments, estimate repayments. Approval and terms depend on the lender.",
+      "Pay monthly for Turkey teeth packages from the UK: compare monthly finance with clinic stage payments and estimate repayments. Approval depends on the lender.",
     label: "PAY MONTHLY",
     heading: "Can you pay monthly for Turkey teeth?",
     accent: "Understand your options.",
@@ -661,8 +661,8 @@ export const pages: Record<string, PageContent> = {
   },
   "reviews": {
     "lastModified": "2026-10-21",
-    "title": "Akdeniz Dental Reviews: What to Check",
-    "description": "Learn what to look for in independent dental patient reviews: verified sources, treatment context, follow-up and a realistic picture of care in Turkey.",
+    "title": "Akdeniz Dental Clinic Reviews: What to Check First",
+    "description": "Akdeniz Dental clinic reviews: where to read independent patient feedback, what to check in Turkey teeth reviews and which follow-up questions to ask.",
     "label": "PATIENT EXPERIENCES",
     "heading": "Patient experiences.",
     "accent": "Start with real stories.",
@@ -798,7 +798,7 @@ export const pages: Record<string, PageContent> = {
   },
   "our-clinic": {
     "lastModified": "2026-10-22",
-    "title": "Akdeniz Dental Clinic in Antalya",
+    "title": "Akdeniz Dental Clinic Antalya: Team, Role & Aftercare",
     "description": "Learn about treatment coordination with Akdeniz Dental in Antalya. Understand the role of the clinical team, questions to ask and your aftercare arrangements.",
     "label": "OUR CLINIC",
     "heading": "Dental care in Antalya.",
@@ -1021,8 +1021,7 @@ pages["pay-monthly"].lastModified = "2026-11-17";
 pages["reviews"].faqs = [...pages["reviews"].faqs,
   { question: "Are there independent Turkey teeth finance reviews?", answer: "Look for reviews on independent platforms and check what each one describes: the clinic’s treatment, the coordinator’s service or a lender’s product. Reviews of one do not describe the others, and a review is not a guarantee of your own result." },
 ];
-pages["reviews"].description = "Looking for Turkey teeth finance or Akdeniz Dental reviews? What to check in independent reviews: verified sources, treatment context and aftercare.";
-pages["reviews"].lastModified = "2026-11-17";
+pages["reviews"].description = "Akdeniz Dental clinic reviews: where to read independent patient feedback, what to check in Turkey teeth reviews and which aftercare questions to ask.";
 pages["how-it-works"].description = "How dental treatment in Turkey works for UK patients: get a written estimate, review the dentist-led plan, compare ways to pay and plan your travel.";
 pages["how-it-works"].lastModified = "2026-11-17";
 
@@ -1034,6 +1033,8 @@ pages["finance-eligibility"].sections[0].links = [
 ];
 pages["finance-eligibility"].lastModified = "2026-12-18";
 pages["pay-monthly"].lastModified = "2026-12-18";
+pages["reviews"].lastModified = "2027-01-02";
+pages["our-clinic"].lastModified = "2027-01-02";
 pages["smile-makeover-finance"].related = [...new Set(["veneers-turkey-cost", ...pages["smile-makeover-finance"].related])];
 
 export { guideArticles } from "./guides";
